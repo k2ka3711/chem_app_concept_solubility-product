@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="イオンの濃度の積が溶解度積をこえると沈殿ができることを理解する高校化学の学習アプリ">
+  <title>溶解度積の概念 | 高校化学</title>
+  <style>
+    /* 物理量の記号 K の字形。TeX Gyre Schola Italic（GUST Font License）から K だけを取り出したもの */
+    @font-face { font-family: "Schola K"; font-style: italic; src: url(data:font/woff2;base64,d09GMgABAAAAAANcAAwAAAAAB0gAAAMNAAIBRwAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcMAZgADQKgVSBSAE2AiQDCAsGAAQgBYgWByAbYwYRhfRT/EzI3NDTrHPmTM5S/9qWXlwPnl456s8kK+lguxZasru3CYBg9nt1mrbT8sfiOQRbmdeLLDLJTzoH/v/7yRdH8AvnuLv1XWC9849vrcNI0IG1WCSVrQG7ceCzzZZ7dJ8FixgS1xAZPkSaKwL4Ek8iUq9Bs3Z4YwGcAwABfMmnEEPdL7zv5DHDSBzWe9wIEheA5kaTZBUeeOsS7eS+Np2+pof0IFdiATwAhwUFAKB9044tEJrS1CS66SM7RGoBAiDP9TGQjAUUMEA4BgHCsSQDFosATZ2j290FHy8okMQLNObaAADdSuMg/yS/pQdl9obYDu3abVrHrP1+fvFHSNTGjVvjuj4GktkHfH2TAuJ9l+wLX7duU3SnvkePSti5R9Xadd58+OvkzjZskZJ90dej0qVx/0Z1S5s/Is8z+HVJbIsaLcIyJkwo22DgkJlvajT1DHkl29WjeouQjPkTy3TsMLUuST8erAwIXJIa2SO/xZjbl8Ze3baxyluvpylJACCASsPzl2/+7RlU7Z+3mI8AD0N9FOCDHfbMdSn9Z8ua6ygGBUDADim9hfnIKFyvP/JR/N12AABQiQZ9514KoEzEAwBhdPJhDAaxPiCPQeGERHnMKf7ykzPUkP+cJV+rcB6M0wGcJ9n6mvNij1EKNh6vbiO0++itEwz7/em5nNICJkR863/c7aOG3olukg9NwnqPS8IjqzJsU+nBTY5HeiG8hi2PHB0b4vmtdlwZBLOLu0sakJRtDF3LTohlzhO0jSCXUHF/qIhNKLfDrUgHlYjTkp+vb7rdyC14FqY0kDRe3ADUEMM6kXaZZdJZCtFmxiw3ZRVQ17nCBXt7nX/7/HB18/p1Q7KTVCB/lLCvEqXU+Uu5UPGDsD8bUsaVJ6ufp7/XFXQSYZBxgUTcMoHgr44VyYR/tvcvHY2YqAXvBgO0ovFiVXOpSWbIR14PxThAeeaTUZj09zIQLpvpaaEQsf8LLspKwumS0Td95qizyImpQmjrSFwXii29s4LGIgXBXB925H65k6cDAAA=) format("woff2"); }
+    :root {
+      --bg: #f6f8fa; --card: #ffffff; --ink: #1f2d3a; --sub: #54636f; --line: #d5dde4;
+      --main: #1f5fbf; --main-dark: #174a96; --answer: #e9f4f1; --answer-ink: #0b5a50;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      max-width: clamp(340px, 84vh, 720px);   /* 図とボタンが1画面に入る幅 */
+      margin: 0 auto; padding: 12px 14px 32px;
+      background: var(--bg); color: var(--ink); line-height: 1.65;
+      font-family: "BIZ UDPGothic", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+    }
+    .unit { color: var(--main); font-size: .85rem; font-weight: 700; }
+    h1 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.4; text-wrap: balance; word-break: auto-phrase; }
+    .lead { margin: 6px 0 14px; color: var(--sub); word-break: auto-phrase; }
+    canvas { display: block; width: 100%; }
+    button {
+      min-height: 48px; padding: 10px 20px; border: 0; border-radius: 10px;
+      background: var(--main); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    button:hover { background: var(--main-dark); }
+    button:disabled { background: #dfe5ea; color: #54636f; cursor: default; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #f0a63a; outline-offset: 2px; }
+    .go { display: block; width: 100%; margin: 14px 0 10px; font-size: 1.1rem; }
+    .say { min-height: 3.3em; word-break: auto-phrase; }
+    .point { margin: 8px 0 12px; padding: 14px 16px; border-radius: 12px; background: #e9edf1; color: var(--sub); }
+    .point.open { background: var(--answer); color: var(--answer-ink); }
+    .point h2 { font-size: .85rem; }
+    .point p { word-break: auto-phrase; }
+    .point .key { font-size: 1.12rem; font-weight: 700; line-height: 1.6; }
+    .point:not(.open) .hide, .point.open .wait { display: none; }
+    .note, footer { color: var(--sub); font-size: .82rem; }
+    footer { margin-top: 14px; }
+    footer a { color: var(--main); }
+
+    /* 化学式は Arial、数値と単位は Times New Roman（教科書の組み方） */
+    .chem { font-family: Arial, "Liberation Sans", sans-serif; white-space: nowrap; }
+    .num { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 1.08em; line-height: 1; white-space: nowrap; }
+    .nw { white-space: nowrap; }
+    sup, sub { position: relative; font-size: 70%; line-height: 0; vertical-align: baseline; }
+    sup { top: -.51em; }
+    sub { bottom: -.21em; }
+
+    .var { font-family: "Schola K", "Century Schoolbook", serif; font-style: italic; }
+    .ksp { white-space: nowrap; } .ksp sub { font-family: "Times New Roman", "Liberation Serif", serif; }
+    .stage { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .stage canvas { max-width: 460px; margin: 0 auto; }
+    .add { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .add button { padding: 10px 6px; }
+    #addAg { background: #6d489e; } #addAg:hover { background: #54357d; }
+    #addCl { background: #1b7a43; } #addCl:hover { background: #125c31; }
+    #addAg:disabled, #addCl:disabled { background: #dfe5ea; }
+    .calc { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin-top: 10px; text-align: center; font-weight: 700; }
+    .calc .num { display: block; font-size: 1.8rem; line-height: 1.3; }
+    .calc .name { font-size: .9rem; }
+    .ag { color: #6d489e; } .cl { color: #1b7a43; }
+    .meter { position: relative; height: 22px; margin: 6px 0 30px; border-radius: 4px; background: #edf1f4; }
+    #bar { height: 100%; width: 0; border-radius: 4px; background: #1f5fbf; }
+    #bar.over { background: #d92d20; }
+    .limit { position: absolute; top: -5px; bottom: -5px; left: 40%; border-left: 3px solid var(--ink); }
+    .limit > span { position: absolute; top: 32px; left: 0; transform: translateX(-50%); font-size: .9rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+    .again { display: block; margin: 0 0 0 auto; min-height: 44px; padding: 6px 14px; background: none; color: var(--main); text-decoration: underline; }
+    .again:hover { background: #e6ecf2; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="unit">化学　溶解度積</p>
+    <h1>イオンをどれだけ加えると、沈殿ができる？</h1>
+    <p class="lead">水に <span class="chem">Ag<sup>+</sup></span> と <span class="chem">Cl<sup>−</sup></span> を加えて、<span class="chem">AgCl</span> の沈殿ができるときを調べます。</p>
+  </header>
+  <main>
+    <div class="stage">
+      <canvas id="cv" role="img" aria-label="銀イオンと塩化物イオンを加えるビーカー"></canvas>
+      <div class="add">
+        <button id="addAg"><span class="chem">Ag<sup>+</sup></span> を加える</button>
+        <button id="addCl"><span class="chem">Cl<sup>−</sup></span> を加える</button>
+      </div>
+      <div class="calc">
+        <div class="ag"><span class="name chem">[Ag<sup>+</sup>]</span><span class="num" id="ag">0.00</span></div>
+        <span class="num">×</span>
+        <div class="cl"><span class="name chem">[Cl<sup>−</sup>]</span><span class="num" id="cl">0.00</span></div>
+        <span class="num">=</span>
+        <div><span class="name">積</span><span class="num" id="product">0.00</span></div>
+      </div>
+      <div class="meter"><div id="bar"></div><div class="limit"><span>溶解度積 <span class="ksp"><span class="var">K</span><sub>sp</sub></span> <span class="num">= 1.8</span></span></div></div>
+    </div>
+    <button class="again" id="again">最初から</button>
+    <p class="say" id="say" aria-live="polite"></p>
+    <section class="point" id="point">
+      <h2>わかったこと</h2>
+      <p class="wait">沈殿ができるまで、イオンを加えてみよう。</p>
+      <p class="key hide">沈殿ができるかどうかは、<span class="chem">[Ag<sup>+</sup>]</span> と <span class="chem">[Cl<sup>−</sup>]</span> の積で決まる。積が <span class="ksp"><span class="var">K</span><sub>sp</sub></span> をこえると、<span class="ksp"><span class="var">K</span><sub>sp</sub></span> に戻るまで沈殿する。</p>
+      <p class="hide">温度が同じなら、沈殿があるときの積は、いつも <span class="ksp"><span class="var">K</span><sub>sp</sub></span> と等しくなります。</p>
+    </section>
+    <p class="note">濃度の単位は <span class="num">× 10<sup>−5</sup>&nbsp;mol/L</span>、積の単位は <span class="num">× 10<sup>−10</sup>&nbsp;(mol/L)<sup>2</sup></span>（<span class="num">25&nbsp;°C</span>）。加えても体積は変わらないとし、ほかのイオンは省いています。</p>
+  </main>
+  <footer><a href="https://k2ka3711.github.io/chem_apps/">化学 学習アプリポータル</a></footer>
+
+  <script>
+    /* ---------- 共通の部品 ---------- */
+    const $ = (id) => document.getElementById(id);
+    const rand = (a, b) => a + Math.random() * (b - a);
+
+    // キャンバスを用意する。w と h は、描くときに使う座標の大きさ
+    function setupCanvas(id, w, h) {
+      const cv = $(id), ctx = cv.getContext("2d");
+      cv.style.aspectRatio = w + " / " + h;
+      new ResizeObserver(() => {
+        cv.width = Math.round(cv.clientWidth * (window.devicePixelRatio || 1));
+        cv.height = Math.round(cv.width * h / w);
+        ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
+        draw();
+      }).observe(cv);
+      return ctx;
+    }
+
+    // 粒子を1つ作る（r は半径、m は質量、speed は速さの目安）
+    function body(x, y, r, m, speed, more) {
+      const dir = rand(0, Math.PI * 2), v = speed * rand(0.5, 1.4) / Math.sqrt(m);
+      return { x, y, r, m, vx: v * Math.cos(dir), vy: v * Math.sin(dir), ang: rand(0, 6.28), spin: rand(-1, 1), ...more };
+    }
+
+    // 粒子を dt 秒だけ動かす。壁と粒子どうしではね返る。
+    // onHit が true を返した組は、はね返さない（反応してくっついたとき）
+    function move(list, box, dt, speed, onHit) {
+      let energy = 0;
+      for (const p of list) {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.ang += p.spin * dt;
+        if (p.x < box.l + p.r) { p.x = box.l + p.r; p.vx = Math.abs(p.vx); }
+        if (p.x > box.r - p.r) { p.x = box.r - p.r; p.vx = -Math.abs(p.vx); }
+        if (p.y < box.t + p.r) { p.y = box.t + p.r; p.vy = Math.abs(p.vy); }
+        if (p.y > box.b - p.r) { p.y = box.b - p.r; p.vy = -Math.abs(p.vy); }
+        energy += p.m * (p.vx ** 2 + p.vy ** 2);
+      }
+      // 温度を一定に保つ（平均の運動エネルギーを目安に近づける）
+      const fix = 1 + 0.5 * dt * (speed ** 2 * list.length / (energy || 1) - 1);
+      for (const p of list) { p.vx *= fix; p.vy *= fix; }
+
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const a = list[i], b = list[j], dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r;
+        const d2 = dx * dx + dy * dy;
+        if (a.gone || b.gone || d2 >= min * min || d2 === 0) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+        const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;   // 近づく速さ
+        if (v > 0) {
+          if (onHit && onHit(a, b, v)) continue;
+          const k = 2 * v / (a.m + b.m);
+          a.vx -= k * b.m * nx; a.vy -= k * b.m * ny;
+          b.vx += k * a.m * nx; b.vy += k * a.m * ny;
+        }
+        const push = (min - d) / (a.m + b.m);
+        a.x -= push * b.m * nx; a.y -= push * b.m * ny;
+        b.x += push * a.m * nx; b.y += push * a.m * ny;
+      }
+    }
+
+    function ball(ctx, x, y, r, color) {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+    }
+
+    // 反応した場所に広がる輪。t は反応してからの時間（秒）
+    function ring(ctx, x, y, r, color, t, life) {
+      ctx.globalAlpha = Math.max(0, 1 - t / life);
+      ctx.beginPath(); ctx.arc(x, y, r + 10 * t / life, 0, Math.PI * 2);
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // くり返し計算して描く。step(dt) が false を返したら止まる
+    let playId = 0;
+    function play(step) {
+      const id = ++playId, H = 1 / 120;
+      let last = performance.now(), rest = 0;
+      requestAnimationFrame(function frame(now) {
+        if (id !== playId) return;
+        rest += Math.min(0.1, (now - last) / 1000); last = now;
+        let go = true;
+        while (go && rest >= H) { go = step(H) !== false; rest -= H; }
+        draw();
+        if (go) requestAnimationFrame(frame);
+      });
+    }
+    // 粒子の上に化学式を書く（charge は右上の電荷）
+    function name(ctx, x, y, text, charge, size) {
+      ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      ctx.font = "bold " + size + "px Arial, 'Liberation Sans', sans-serif";
+      const w = ctx.measureText(text).width;
+      ctx.font = "bold " + size * 0.8 + "px Arial, 'Liberation Sans', sans-serif";
+      const c = charge ? ctx.measureText(charge).width : 0;
+      ctx.fillText(charge, x - (w + c) / 2 + w, y - size * 0.36);
+      ctx.font = "bold " + size + "px Arial, 'Liberation Sans', sans-serif";
+      ctx.fillText(text, x - (w + c) / 2, y + 0.5);
+    }
+
+    /* ---------- 設定（ここを変えると条件が変わる） ---------- */
+    const W = 340, H = 220, WATER = 34;  // ビーカーの大きさと、水面の高さ
+    const KSP = 1.8;                     // AgCl の溶解度積（× 10⁻¹⁰ (mol/L)²、25 °C）
+    const ADD = 0.5, MAX = 3.0;          // 1回に加える濃度と、加えられる上限（× 10⁻⁵ mol/L）
+    const DOTS = 10;                     // 濃度 1.0 を粒子何個で表すか
+    const SCALE = KSP / 0.4;             // 棒グラフの右端の値（Ksp が 40 % の位置になる）
+    const SPEED = 24, R = 9;
+    const COLOR = { Ag: "#6d489e", Cl: "#1b7a43" }, SOLID = { Ag: "#a893c4", Cl: "#7fb596" };
+
+    const ctx = setupCanvas("cv", W, H);
+    let total, solid, wait, list, pile, made;   // solid は沈殿した量（濃度の単位）
+
+    const free = (k) => total[k] - solid;                 // 溶けているイオンの濃度
+    const product = () => free("Ag") * free("Cl");
+    const over = () => product() > KSP * 1.0005;
+
+    function reset() {
+      total = { Ag: 0, Cl: 0 }; solid = 0; wait = 0; list = []; pile = []; made = false;
+      $("point").classList.remove("open");
+      show();
+    }
+
+    function add(kind) {
+      total[kind] += ADD; wait = 1.1;
+      for (let i = 0; i < ADD * DOTS; i++) {
+        list.push(body(40 + i * 62 + rand(-14, 14), -10 - rand(0, 14), R, 1, SPEED, { kind, falling: WATER + rand(20, 60) }));
+      }
+      show();
+      play(step);
+    }
+
+    // 沈殿の並び。i 番目の AgCl を、下の段から順に置く
+    function slot(i) {
+      const row = Math.floor(i / 7), col = i % 7;
+      return { x: W / 2 + (col - 3) * R * 4, y: H - 5 - R - row * R * 1.9, flip: row % 2 ? -1 : 1 };
+    }
+
+    function step(dt) {
+      // 加えたイオンを水に落とす
+      for (const p of list) if (p.falling) {
+        p.y += 190 * dt;
+        if (p.y >= p.falling) p.falling = 0;
+      }
+      const floor = H - 5 - Math.ceil(pile.length / 7) * R * 1.9;
+      move(list.filter((p) => !p.falling && !p.mate), { l: 7, t: WATER + 2, r: W - 7, b: floor }, dt, SPEED);
+
+      // 積が Ksp をこえていたら、Ksp に戻るまで沈殿させる
+      wait = Math.max(0, wait - dt);
+      if (!wait && over()) {
+        const s = total.Ag + total.Cl, goal = (s - Math.sqrt(s * s - 4 * (total.Ag * total.Cl - KSP))) / 2;
+        solid += (goal - solid) * Math.min(1, 1.6 * dt) + 0.02 * dt;
+        if (solid > goal || !over()) solid = goal;
+        made = true;
+        if (!over()) show();
+      }
+      // 沈殿した量に合わせて、近くの Ag⁺ と Cl⁻ を1組ずつ固体にする
+      const want = solid > 0 ? Math.max(1, Math.round(solid * DOTS)) : 0;
+      if (pile.length < want) {
+        let best = null, min = Infinity;
+        for (const a of list) for (const b of list) {
+          if (a.kind !== "Ag" || b.kind !== "Cl" || a.mate || b.mate || a.falling || b.falling) continue;
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < min) { min = d; best = [a, b]; }
+        }
+        if (best) {
+          best[0].mate = best[1].mate = true;
+          pile.push({ Ag: best[0], Cl: best[1], t: 0, ...slot(pile.length) });
+        }
+      }
+      for (const q of pile) if (q.t < 1) {   // 決まった場所まで沈む
+        q.t = Math.min(1, q.t + dt / 0.9);
+        for (const [k, side] of [["Ag", -1], ["Cl", 1]]) {
+          const p = q[k], e = Math.min(1, 2.5 * dt / (1.02 - q.t));
+          p.x += (q.x + side * q.flip * R - p.x) * e; p.y += (q.y - p.y) * e;
+        }
+      }
+    }
+
+    function draw() {
+      if (!list) return;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#e3f0fa"; ctx.fillRect(4, WATER, W - 8, H - WATER - 4);
+      ctx.strokeStyle = "#8796a3"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(4, WATER - 20); ctx.lineTo(4, H - 4); ctx.lineTo(W - 4, H - 4); ctx.lineTo(W - 4, WATER - 20); ctx.stroke();
+      for (const p of list) {
+        ball(ctx, p.x, p.y, R, (p.mate ? SOLID : COLOR)[p.kind]);
+        name(ctx, p.x, p.y, p.kind, p.mate ? "" : p.kind === "Ag" ? "+" : "−", 9);
+      }
+      const ag = free("Ag"), cl = free("Cl"), done = made && !over();
+      $("ag").textContent = ag.toFixed(2);
+      $("cl").textContent = cl.toFixed(2);
+      $("product").textContent = done ? KSP.toFixed(1) : product().toFixed(2);
+      $("bar").style.width = Math.min(100, 100 * product() / SCALE) + "%";
+      $("bar").classList.toggle("over", over());
+    }
+
+    // いまの状態を言葉で説明する
+    function show() {
+      const ksp = '<span class="ksp"><span class="var">K</span><sub>sp</sub></span>';
+      const AGCL = '<span class="chem">AgCl</span>';
+      let text;
+      if (!total.Ag && !total.Cl) text = "まず、どちらか片方だけを、続けて加えてみよう。";
+      else if (!total.Ag || !total.Cl) text = "片方だけでは、積は 0 のままです。沈殿はできません。もう片方も加えてみよう。".replace("0", '<span class="num">0</span>');
+      else if (over()) text = "積が " + ksp + " をこえました。";
+      else if (made) {
+        text = "積が " + ksp + " に戻るまで、" + AGCL + " が沈殿しました。" + (total.Ag < MAX || total.Cl < MAX
+          ? 'さらに加えると、<span class="num">2</span> つの濃度はどうなるでしょう。' : "最初から、加え方を変えてためしてみよう。");
+        $("point").classList.add("open");
+      } else text = "積が " + ksp + " より小さいので、イオンはすべて溶けています。さらに加えてみよう。";
+      if ($("say").innerHTML !== text) $("say").innerHTML = text;
+      $("addAg").disabled = total.Ag >= MAX;
+      $("addCl").disabled = total.Cl >= MAX;
+      draw();
+    }
+
+    $("addAg").onclick = () => add("Ag");
+    $("addCl").onclick = () => add("Cl");
+    $("again").onclick = reset;
+    reset();
+  </script>
+</body>
+</html>
