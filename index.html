@@ -10,7 +10,7 @@
     @font-face { font-family: "Schola K"; font-style: italic; src: url(data:font/woff2;base64,d09GMgABAAAAAANcAAwAAAAAB0gAAAMNAAIBRwAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcMAZgADQKgVSBSAE2AiQDCAsGAAQgBYgWByAbYwYRhfRT/EzI3NDTrHPmTM5S/9qWXlwPnl456s8kK+lguxZasru3CYBg9nt1mrbT8sfiOQRbmdeLLDLJTzoH/v/7yRdH8AvnuLv1XWC9849vrcNI0IG1WCSVrQG7ceCzzZZ7dJ8FixgS1xAZPkSaKwL4Ek8iUq9Bs3Z4YwGcAwABfMmnEEPdL7zv5DHDSBzWe9wIEheA5kaTZBUeeOsS7eS+Np2+pof0IFdiATwAhwUFAKB9044tEJrS1CS66SM7RGoBAiDP9TGQjAUUMEA4BgHCsSQDFosATZ2j290FHy8okMQLNObaAADdSuMg/yS/pQdl9obYDu3abVrHrP1+fvFHSNTGjVvjuj4GktkHfH2TAuJ9l+wLX7duU3SnvkePSti5R9Xadd58+OvkzjZskZJ90dej0qVx/0Z1S5s/Is8z+HVJbIsaLcIyJkwo22DgkJlvajT1DHkl29WjeouQjPkTy3TsMLUuST8erAwIXJIa2SO/xZjbl8Ze3baxyluvpylJACCASsPzl2/+7RlU7Z+3mI8AD0N9FOCDHfbMdSn9Z8ua6ygGBUDADim9hfnIKFyvP/JR/N12AABQiQZ9514KoEzEAwBhdPJhDAaxPiCPQeGERHnMKf7ykzPUkP+cJV+rcB6M0wGcJ9n6mvNij1EKNh6vbiO0++itEwz7/em5nNICJkR863/c7aOG3olukg9NwnqPS8IjqzJsU+nBTY5HeiG8hi2PHB0b4vmtdlwZBLOLu0sakJRtDF3LTohlzhO0jSCXUHF/qIhNKLfDrUgHlYjTkp+vb7rdyC14FqY0kDRe3ADUEMM6kXaZZdJZCtFmxiw3ZRVQ17nCBXt7nX/7/HB18/p1Q7KTVCB/lLCvEqXU+Uu5UPGDsD8bUsaVJ6ufp7/XFXQSYZBxgUTcMoHgr44VyYR/tvcvHY2YqAXvBgO0ovFiVXOpSWbIR14PxThAeeaTUZj09zIQLpvpaaEQsf8LLspKwumS0Td95qizyImpQmjrSFwXii29s4LGIgXBXB925H65k6cDAAA=) format("woff2"); }
     :root {
       --bg: #f6f8fa; --card: #ffffff; --ink: #1f2d3a; --sub: #54636f; --line: #d5dde4;
-      --main: #1f5fbf; --main-dark: #174a96; --answer: #e9f4f1; --answer-ink: #0b5a50;
+      --main: #1f5fbf; --main-dark: #174a96;
     }
     * { box-sizing: border-box; margin: 0; }
     body {
@@ -20,8 +20,7 @@
       font-family: "BIZ UDPGothic", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
     }
     .unit { color: var(--main); font-size: .85rem; font-weight: 700; }
-    h1 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.4; text-wrap: balance; word-break: auto-phrase; }
-    .lead { margin: 6px 0 14px; color: var(--sub); word-break: auto-phrase; }
+    h1 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.4; margin-bottom: 10px; }
     canvas { display: block; width: 100%; }
     button {
       min-height: 48px; padding: 10px 20px; border: 0; border-radius: 10px;
@@ -30,16 +29,24 @@
     button:hover { background: var(--main-dark); }
     button:disabled { background: #dfe5ea; color: #54636f; cursor: default; }
     button:focus-visible, a:focus-visible { outline: 3px solid #f0a63a; outline-offset: 2px; }
-    .go { display: block; width: 100%; margin: 14px 0 10px; font-size: 1.1rem; }
-    .say { min-height: 3.3em; word-break: auto-phrase; }
-    .point { margin: 8px 0 12px; padding: 14px 16px; border-radius: 12px; background: #e9edf1; color: var(--sub); }
-    .point.open { background: var(--answer); color: var(--answer-ink); }
-    .point h2 { font-size: .85rem; }
-    .point p { word-break: auto-phrase; }
-    .point .key { font-size: 1.12rem; font-weight: 700; line-height: 1.6; }
-    .point:not(.open) .hide, .point.open .wait { display: none; }
-    .note, footer { color: var(--sub); font-size: .82rem; }
-    footer { margin-top: 14px; }
+    .ctrl { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 12px 0; }
+    .ctrl button { font-size: 1.1rem; }
+    .ctrl .sub { background: #fff; color: var(--main); box-shadow: inset 0 0 0 2px var(--main); }
+    .ctrl .sub:hover { background: #e6ecf2; }
+
+    /* 黒板（まとめ）。観察が終わると .open が付いて、答えが出る */
+    .board {
+      display: grid; place-content: center; min-height: 112px; padding: 12px 14px;
+      border: 5px solid #b08a5b; border-radius: 6px; background: #23523f; color: #fff;
+      text-align: center; font-size: clamp(1.1rem, 4.6vw, 1.4rem); font-weight: 700; line-height: 1.7;
+    }
+    .board b { color: #ffe27a; }
+    .board:not(.open) .hide, .board.open .wait { display: none; }
+    .board .wait { font-size: 2rem; opacity: .6; }
+    .key { margin-top: 8px; text-align: center; font-weight: 700; }
+    .key span { white-space: nowrap; }
+    .key .hot { margin-right: 1em; color: #a85a00; }
+    footer { margin-top: 12px; font-size: .82rem; }
     footer a { color: var(--main); }
 
     /* 化学式は Arial、数値と単位は Times New Roman（教科書の組み方） */
@@ -54,7 +61,7 @@
     .ksp { white-space: nowrap; } .ksp sub { font-family: "Times New Roman", "Liberation Serif", serif; }
     .stage { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
     .stage canvas { max-width: 460px; margin: 0 auto; }
-    .add { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .add { display: grid; grid-template-columns: 1fr 1fr 6.4em; gap: 10px; margin: 12px 0; }
     .add button { padding: 10px 6px; }
     #addAg { background: #6d489e; } #addAg:hover { background: #54357d; }
     #addCl { background: #1b7a43; } #addCl:hover { background: #125c31; }
@@ -63,27 +70,29 @@
     .calc .num { display: block; font-size: 1.8rem; line-height: 1.3; }
     .calc .name { font-size: .9rem; }
     .ag { color: #6d489e; } .cl { color: #1b7a43; }
-    .meter { position: relative; height: 22px; margin: 6px 0 30px; border-radius: 4px; background: #edf1f4; }
+    .meter { position: relative; height: 22px; margin: 6px 0 28px; border-radius: 4px; background: #edf1f4; }
     #bar { height: 100%; width: 0; border-radius: 4px; background: #1f5fbf; }
     #bar.over { background: #d92d20; }
     .limit { position: absolute; top: -5px; bottom: -5px; left: 40%; border-left: 3px solid var(--ink); }
     .limit > span { position: absolute; top: 32px; left: 0; transform: translateX(-50%); font-size: .9rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
-    .again { display: block; margin: 0 0 0 auto; min-height: 44px; padding: 6px 14px; background: none; color: var(--main); text-decoration: underline; }
-    .again:hover { background: #e6ecf2; }
+    #again { background: #fff; color: var(--main); box-shadow: inset 0 0 0 2px var(--main); }
+    #again:hover { background: #e6ecf2; }
+    .say { min-height: 2.9em; padding: 10px 0; text-align: center; font-size: 1.15rem; font-weight: 700; }
+    .note { margin-top: 8px; color: var(--sub); font-size: .82rem; }
   </style>
 </head>
 <body>
   <header>
-    <p class="unit">化学　溶解度積</p>
-    <h1>イオンをどれだけ加えると、沈殿ができる？</h1>
-    <p class="lead">水に <span class="chem">Ag<sup>+</sup></span> と <span class="chem">Cl<sup>−</sup></span> を加えて、<span class="chem">AgCl</span> の沈殿ができるときを調べます。</p>
+    <p class="unit">溶解度積</p>
+    <h1>沈殿は、いつできる？</h1>
   </header>
   <main>
     <div class="stage">
       <canvas id="cv" role="img" aria-label="銀イオンと塩化物イオンを加えるビーカー"></canvas>
       <div class="add">
-        <button id="addAg"><span class="chem">Ag<sup>+</sup></span> を加える</button>
-        <button id="addCl"><span class="chem">Cl<sup>−</sup></span> を加える</button>
+        <button id="addAg">＋ <span class="chem">Ag<sup>+</sup></span></button>
+        <button id="addCl">＋ <span class="chem">Cl<sup>−</sup></span></button>
+        <button id="again">最初から</button>
       </div>
       <div class="calc">
         <div class="ag"><span class="name chem">[Ag<sup>+</sup>]</span><span class="num" id="ag">0.00</span></div>
@@ -92,19 +101,17 @@
         <span class="num">=</span>
         <div><span class="name">積</span><span class="num" id="product">0.00</span></div>
       </div>
-      <div class="meter"><div id="bar"></div><div class="limit"><span>溶解度積 <span class="ksp"><span class="var">K</span><sub>sp</sub></span> <span class="num">= 1.8</span></span></div></div>
+      <div class="meter"><div id="bar"></div><div class="limit"><span><span class="ksp"><span class="var">K</span><sub>sp</sub></span> <span class="num">= 1.8</span></span></div></div>
     </div>
-    <button class="again" id="again">最初から</button>
     <p class="say" id="say" aria-live="polite"></p>
-    <section class="point" id="point">
-      <h2>わかったこと</h2>
-      <p class="wait">沈殿ができるまで、イオンを加えてみよう。</p>
-      <p class="key hide">沈殿ができるかどうかは、<span class="chem">[Ag<sup>+</sup>]</span> と <span class="chem">[Cl<sup>−</sup>]</span> の積で決まる。積が <span class="ksp"><span class="var">K</span><sub>sp</sub></span> をこえると、<span class="ksp"><span class="var">K</span><sub>sp</sub></span> に戻るまで沈殿する。</p>
-      <p class="hide">温度が同じなら、沈殿があるときの積は、いつも <span class="ksp"><span class="var">K</span><sub>sp</sub></span> と等しくなります。</p>
+    <section class="board" id="board">
+      <p class="wait">？</p>
+      <p class="hide"><span class="chem">[Ag<sup>+</sup>][Cl<sup>−</sup>]</span> ＞ <span class="ksp"><span class="var">K</span><sub>sp</sub></span> → <b>沈殿</b></p>
+      <p class="hide">沈殿があるとき <span class="nw"><span class="chem">[Ag<sup>+</sup>][Cl<sup>−</sup>]</span> ＝ <span class="ksp"><span class="var">K</span><sub>sp</sub></span></span></p>
     </section>
-    <p class="note">濃度の単位は <span class="num">× 10<sup>−5</sup>&nbsp;mol/L</span>、積の単位は <span class="num">× 10<sup>−10</sup>&nbsp;(mol/L)<sup>2</sup></span>（<span class="num">25&nbsp;°C</span>）。加えても体積は変わらないとし、ほかのイオンは省いています。</p>
+    <p class="note">単位　<span class="chem">[ ]</span> <span class="num">10<sup>−5</sup>&nbsp;mol/L</span>　積 <span class="num">10<sup>−10</sup>&nbsp;(mol/L)<sup>2</sup></span>　<span class="num">25&nbsp;°C</span></p>
   </main>
-  <footer><a href="https://k2ka3711.github.io/chem_apps/">化学 学習アプリポータル</a></footer>
+  <footer><a href="https://k2ka3711.github.io/chem_apps/">アプリ一覧</a></footer>
 
   <script>
     /* ---------- 共通の部品 ---------- */
@@ -178,18 +185,33 @@
     }
 
     // くり返し計算して描く。step(dt) が false を返したら止まる
+    const H_STEP = 1 / 60;
     let playId = 0;
-    function play(step) {
-      const id = ++playId, H = 1 / 120;
+    function play(step, onEnd) {
+      const id = ++playId;
       let last = performance.now(), rest = 0;
       requestAnimationFrame(function frame(now) {
         if (id !== playId) return;
         rest += Math.min(0.1, (now - last) / 1000); last = now;
         let go = true;
-        while (go && rest >= H) { go = step(H) !== false; rest -= H; }
+        while (go && rest >= H_STEP) { go = step(H_STEP) !== false; rest -= H_STEP; }
         draw();
-        if (go) requestAnimationFrame(frame);
+        if (go) requestAnimationFrame(frame); else if (onEnd) onEnd();
       });
+    }
+
+    // スタート・一時停止・最初から のボタン
+    function setupControls(startText, reset, step) {
+      const go = $("go"); let state;
+      const set = (s) => { state = s; go.textContent = { ready: startText, run: "一時停止", pause: "つづける", end: "もう一度" }[s]; };
+      const first = () => { playId++; reset(); $("board").classList.remove("open"); set("ready"); draw(); };
+      go.onclick = () => {
+        if (state === "run") { playId++; set("pause"); return; }
+        if (state === "end") first();
+        set("run"); play(step, () => set("end"));
+      };
+      $("again").onclick = first;
+      first();
     }
     // 粒子の上に化学式を書く（charge は右上の電荷）
     function name(ctx, x, y, text, charge, size) {
@@ -221,7 +243,7 @@
 
     function reset() {
       total = { Ag: 0, Cl: 0 }; solid = 0; wait = 0; list = []; pile = []; made = false;
-      $("point").classList.remove("open");
+      $("board").classList.remove("open");
       show();
     }
 
@@ -302,16 +324,10 @@
     // いまの状態を言葉で説明する
     function show() {
       const ksp = '<span class="ksp"><span class="var">K</span><sub>sp</sub></span>';
-      const AGCL = '<span class="chem">AgCl</span>';
-      let text;
-      if (!total.Ag && !total.Cl) text = "まず、どちらか片方だけを、続けて加えてみよう。";
-      else if (!total.Ag || !total.Cl) text = "片方だけでは、積は 0 のままです。沈殿はできません。もう片方も加えてみよう。".replace("0", '<span class="num">0</span>');
-      else if (over()) text = "積が " + ksp + " をこえました。";
-      else if (made) {
-        text = "積が " + ksp + " に戻るまで、" + AGCL + " が沈殿しました。" + (total.Ag < MAX || total.Cl < MAX
-          ? 'さらに加えると、<span class="num">2</span> つの濃度はどうなるでしょう。' : "最初から、加え方を変えてためしてみよう。");
-        $("point").classList.add("open");
-      } else text = "積が " + ksp + " より小さいので、イオンはすべて溶けています。さらに加えてみよう。";
+      let text = "";
+      if (over()) text = "積 ＞ " + ksp;
+      else if (made) { text = "積 ＝ " + ksp + "　沈殿あり"; $("board").classList.add("open"); }
+      else if (total.Ag || total.Cl) text = "積 ＜ " + ksp + "　溶けたまま";
       if ($("say").innerHTML !== text) $("say").innerHTML = text;
       $("addAg").disabled = total.Ag >= MAX;
       $("addCl").disabled = total.Cl >= MAX;
